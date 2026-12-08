@@ -20,7 +20,13 @@ export const TONES = {
 } as const
 
 let client: Anthropic | null = null
-const ai = () => (client ??= new Anthropic())
+// Netlify injects these at runtime. We pass them explicitly because recent SDK
+// versions don't always pick them up from the environment on their own.
+const ai = () =>
+  (client ??= new Anthropic({
+    apiKey: process.env.ANTHROPIC_API_KEY || process.env.NETLIFY_AI_GATEWAY_KEY,
+    baseURL: process.env.ANTHROPIC_BASE_URL || process.env.NETLIFY_AI_GATEWAY_URL,
+  }))
 
 export async function aiBudgetLeft() {
   const [r] = await db.sql`SELECT count(*)::int AS n FROM ai_calls WHERE at > now() - interval '1 hour'`
