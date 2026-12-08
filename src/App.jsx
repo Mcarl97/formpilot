@@ -573,7 +573,7 @@ function TryIt({ onLanded }) {
           <input type="email" value={f.email} onChange={set('email')} required maxLength={200} />
         </label>
         <label>
-          Company <span className="muted">(optional)</span>
+          <span>Company <span className="muted">(optional)</span></span>
           <input value={f.company} onChange={set('company')} maxLength={160} />
         </label>
         <label>
