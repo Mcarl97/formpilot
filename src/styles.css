@@ -177,6 +177,15 @@ select.mini { width: auto; padding: 5px 8px; }
 .form label { display: grid; gap: 6px; font-weight: 500; font-size: 14px; }
 .form .btn { justify-self: start; }
 
+/* Welcome */
+.welcome-backdrop { position: fixed; inset: 0; background: #14161b8c; display: grid; place-items: center; z-index: 50; padding: 20px; backdrop-filter: blur(3px); }
+.welcome { background: var(--paper); border-radius: 18px; max-width: 520px; width: 100%; padding: 28px; display: grid; gap: 12px; box-shadow: 0 30px 80px #0005; }
+.welcome .logo { width: 44px; height: 44px; color: var(--ink); }
+.welcome h2 { margin: 4px 0 0; font-size: 24px; letter-spacing: -0.02em; }
+.welcome p { margin: 0; line-height: 1.55; }
+.welcome ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
+.welcome-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
 @media (max-width: 1100px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .charts { grid-template-columns: 1fr; }
@@ -185,8 +194,25 @@ select.mini { width: auto; padding: 5px 8px; }
   .shell { grid-template-columns: 1fr; }
   .side { position: static; height: auto; }
   .side-foot { display: none; }
-  nav { flex-direction: row; overflow-x: auto; }
+  nav { flex-direction: row; overflow-x: auto; max-width: 100%; }
+  .shell > * { min-width: 0; }
+  body { overflow-x: hidden; }
   .inbox { grid-template-columns: 1fr; height: auto; }
   .list { max-height: 45vh; }
-  .cols { grid-template-columns: repeat(4, 240px); }
+  .cols { grid-template-columns: repeat(4, 240px); padding: 12px 16px 30px; }
+  .detail { padding: 16px; overflow: visible; }
+  .d-head { flex-direction: column; gap: 6px; }
+  .d-meta { text-align: left; }
+  .d-head h1 { font-size: 22px; }
+  .block-head { align-items: flex-start; }
+  .tools { flex-wrap: wrap; }
+  .page-head { padding: 20px 16px 6px; }
+  .kpis { padding: 12px 16px; grid-template-columns: 1fr 1fr; }
+  .kpi strong { font-size: 26px; }
+  .charts { padding: 0 16px; }
+  .ai-usage { margin: 12px 16px 30px; }
+  .samples, .form { padding-left: 16px; padding-right: 16px; }
+  .bar { grid-template-columns: 100px 1fr 26px; }
+  .side { padding: 14px 12px; gap: 12px; }
+  .nav { white-space: nowrap; }
 }

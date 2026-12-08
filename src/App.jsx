@@ -16,6 +16,20 @@ export default function App() {
   const [triaging, setTriaging] = useState(0)
   const [selectedId, setSelectedId] = useState(null)
   const triageRan = useRef(false)
+  const [welcome, setWelcome] = useState(() => {
+    try {
+      return !localStorage.getItem('fp_welcome_seen')
+    } catch {
+      return true
+    }
+  })
+  const closeWelcome = (next) => {
+    try {
+      localStorage.setItem('fp_welcome_seen', '1')
+    } catch {}
+    setWelcome(false)
+    if (next) setView(next)
+  }
 
   const load = useCallback(async () => {
     try {
@@ -85,6 +99,7 @@ export default function App() {
         </div>
       </aside>
 
+      {welcome && <Welcome onClose={closeWelcome} />}
       <main className="main">
         {triaging > 0 && (
           <div className="banner">
@@ -99,6 +114,31 @@ export default function App() {
         {view === 'insights' && <Insights leads={leads} />}
         {view === 'try' && <TryIt onLanded={async (id) => { await load(); open(id) }} />}
       </main>
+    </div>
+  )
+}
+
+function Welcome({ onClose }) {
+  return (
+    <div className="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div className="welcome">
+        <Logo />
+        <h2 id="welcome-title">Your contact form, now a sales inbox</h2>
+        <p>
+          FormPilot reads every Netlify Forms submission with AI, ranks it by urgency, and drafts a reply in the sender's
+          own language. This demo inbox belongs to <b>Lakay Pay</b>, a fictional payments business in Haiti.
+        </p>
+        <ol>
+          <li><b>Open a lead</b> to see the AI summary and a reply in French, Haitian Creole, English or Spanish.</li>
+          <li><b>Try Formal, Short or Translate</b> to rewrite the reply.</li>
+          <li><b>Send a test lead</b> through a real Netlify Form and watch it land, already sorted.</li>
+        </ol>
+        <div className="welcome-actions">
+          <button className="btn" onClick={() => onClose('inbox')}>Open the inbox</button>
+          <button className="btn ghost" onClick={() => onClose('try')}>Send a test lead</button>
+        </div>
+        <p className="muted small">Built on Netlify AI Gateway, Netlify Database and Netlify Forms. The demo resets every night.</p>
+      </div>
     </div>
   )
 }
@@ -140,6 +180,11 @@ function Inbox({ leads, loading, selectedId, onSelect, onChange }) {
   }, [list, selectedId, onSelect])
 
   const selected = leads.find((l) => l.id === selectedId)
+  const detailRef = useRef(null)
+  const pick = (id) => {
+    onSelect(id)
+    if (window.innerWidth < 860) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth' }), 50)
+  }
 
   return (
     <div className="inbox">
@@ -156,7 +201,7 @@ function Inbox({ leads, loading, selectedId, onSelect, onChange }) {
         <ul>
           {list.map((l) => (
             <li key={l.id}>
-              <button className={l.id === selectedId ? 'row on' : 'row'} onClick={() => onSelect(l.id)}>
+              <button className={l.id === selectedId ? 'row on' : 'row'} onClick={() => pick(l.id)}>
                 <div className="row-top">
                   <Urgency n={l.urgency} />
                   <strong>{l.name || l.email || 'Unknown'}</strong>
@@ -173,7 +218,7 @@ function Inbox({ leads, loading, selectedId, onSelect, onChange }) {
           ))}
         </ul>
       </section>
-      <section className="detail">{selected ? <Detail key={selected.id} lead={selected} onChange={onChange} /> : null}</section>
+      <section className="detail" ref={detailRef}>{selected ? <Detail key={selected.id} lead={selected} onChange={onChange} /> : null}</section>
     </div>
   )
 }

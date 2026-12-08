@@ -27,7 +27,7 @@ FormPilot drafts; you send. It never emails anyone by itself. "Open in email app
 | **AI Gateway** | All AI calls (`claude-haiku-5-5` through the Anthropic SDK). No provider account or API key of my own: the gateway provides `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` at runtime. |
 | **Netlify Database** | Postgres via `@netlify/database`. Tables `leads`, `lead_events` (history) and `ai_calls` (usage log and rate limit). Schema and demo data ship as migrations in `netlify/database/migrations/` and are applied on deploy. |
 | **Netlify Forms** | The test page is a real Netlify Form (`public/__forms.html`). |
-| **Netlify Functions** | `on-form` (form event), `leads`, `ai`, `stats`, `ingest`. |
+| **Netlify Functions** | `on-form` (form event), `leads`, `ai`, `stats`, `ingest`, and `reset-demo`, a scheduled function that resets the public demo every night. |
 
 ### Keeping AI costs under control
 
@@ -40,6 +40,10 @@ FormPilot drafts; you send. It never emails anyone by itself. "Open in email app
 1. Open the live demo. The inbox holds 17 demo leads for **Lakay Pay**, a fictional payments business. Every name, email and phone number is made up.
 2. Go to **Send a test lead**, pick a sample (or write your own, with made-up details) and send it.
 3. When Netlify verifies the submission, it lands in the inbox already triaged, with a reply draft.
+
+### A demo that stays clean
+
+The demo inbox is public, so a scheduled function (`reset-demo`, every night at 08:00 UTC) restores it: demo leads get their original status back, visitor notes are cleared, timestamps shift so the demo looks fresh, visitor test leads older than two days are removed, and the demo leads are triaged again by the AI.
 
 ## Use it with your own sites
 
