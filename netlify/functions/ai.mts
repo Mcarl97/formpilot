@@ -26,9 +26,8 @@ export default async (req: Request, context: Context) => {
     const tone = (Object.keys(TONES) as (keyof typeof TONES)[]).includes(body.tone) ? body.tone : 'warm'
     const language = typeof body.language === 'string' && /^[a-z]{2}$/.test(body.language) ? body.language : undefined
     return json({ lead: await redraftReply(lead, tone, language) })
-  } catch (err) {
-    console.error(err)
-    return json({ error: 'AI request failed' }, 502)
+  } catch (err: any) {
+    return json({ error: 'AI request failed', detail: String(err?.message || err).slice(0, 300) }, 502)
   }
 }
 

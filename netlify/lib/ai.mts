@@ -46,7 +46,8 @@ async function call(leadId: number, purpose: string, system: string, user: strin
       VALUES (${leadId}, ${purpose}, ${MODEL}, ${res.usage?.input_tokens ?? 0}, ${res.usage?.output_tokens ?? 0})`
     const text = res.content.map((b) => (b.type === 'text' ? b.text : '')).join('')
     return parseJson(text)
-  } catch (err) {
+  } catch (err: any) {
+    console.error('AI Gateway call failed', MODEL, err?.status, err?.message)
     await db.sql`INSERT INTO ai_calls (lead_id, purpose, model, ok) VALUES (${leadId}, ${purpose}, ${MODEL}, false)`
     throw err
   }
@@ -124,5 +125,11 @@ export async function triagePending(limit = 5) {
   if (n <= 0) return { triaged: 0, capped: true }
   const pending = await db.sql`SELECT * FROM leads WHERE triaged_at IS NULL ORDER BY created_at ASC LIMIT ${n}`
   const results = await Promise.allSettled(pending.map((l: any) => triageLead(l)))
-  return { triaged: results.filter((r) => r.status === 'fulfilled').length, failed: results.filter((r) => r.status === 'rejected').length, capped: false }
+  const errors = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+  return {
+    triaged: results.length - errors.length,
+    failed: errors.length,
+    error: errors[0] ? String(errors[0].reason?.message || errors[0].reason).slice(0, 300) : undefined,
+    capped: false,
+  }
 }
