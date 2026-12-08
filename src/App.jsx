@@ -446,14 +446,15 @@ function Insights({ leads }) {
         <Kpi label="Spam caught" value={t.spam} />
       </div>
       <div className="charts">
-        <Bars title="What people want" rows={s.byCategory.map((r) => ({ ...r, label: CAT[r.key]?.label || r.key }))} max={max(s.byCategory)} />
-        <Bars title="Languages (spam excluded)" rows={s.byLanguage.map((r) => ({ ...r, label: langName(r.key) }))} max={max(s.byLanguage)} />
+        <Bars title="What people want" rows={s.byCategory.map((r) => ({ ...r, label: CAT[r.key]?.label || 'Waiting for AI' }))} max={max(s.byCategory)} />
+        <Bars title="Languages (spam excluded)" rows={s.byLanguage.map((r) => ({ ...r, label: r.key === '?' ? 'Not read yet' : langName(r.key) }))} max={max(s.byLanguage)} />
       </div>
       <div className="ai-usage">
         <h2>AI usage</h2>
         <p>
           <b>{s.ai.calls}</b> calls to <span className="mono">{s.ai.model}</span> through Netlify AI Gateway ·{' '}
-          {s.ai.input_tokens.toLocaleString()} input / {s.ai.output_tokens.toLocaleString()} output tokens.
+          {s.ai.input_tokens.toLocaleString()} input / {s.ai.output_tokens.toLocaleString()} output tokens
+          {s.ai.model === 'claude-haiku-5-5' && <> · about <b>{estCredits(s.ai)}</b> Netlify credits</>}.
         </p>
         <p className="muted">
           Each lead is read once and the result is stored. Safety cap: {s.ai.hourly_cap} AI calls per hour ({s.ai.left_this_hour} left this hour).
@@ -461,6 +462,14 @@ function Insights({ leads }) {
       </div>
     </div>
   )
+}
+
+// Estimate using Haiku 5.5's listed AI Gateway price ($0.10 in / $0.50 out per million tokens)
+// and Netlify's rate of 180 credits per $1 of AI usage.
+function estCredits(ai) {
+  const usd = (ai.input_tokens * 0.1 + ai.output_tokens * 0.5) / 1e6
+  const c = usd * 180
+  return c < 0.1 ? '< 0.1' : c.toFixed(1)
 }
 
 function Kpi({ label, value, hint }) {

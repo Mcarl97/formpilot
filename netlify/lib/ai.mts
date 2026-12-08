@@ -5,7 +5,7 @@ import { db } from './db.mts'
 // ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL into the function at runtime.
 export const MODEL = process.env.FORMPILOT_MODEL || 'claude-haiku-5-5'
 
-// Guardrail so a spam wave can't burn the team's credits.
+// Guardrail so a spam wave can't burn the team's credits. Counts successful calls (failed calls aren't billed).
 export const HOURLY_AI_CAP = Number(process.env.FORMPILOT_AI_CAP || 60)
 
 const BUSINESS =
@@ -29,7 +29,7 @@ const ai = () =>
   }))
 
 export async function aiBudgetLeft() {
-  const [r] = await db.sql`SELECT count(*)::int AS n FROM ai_calls WHERE at > now() - interval '1 hour'`
+  const [r] = await db.sql`SELECT count(*)::int AS n FROM ai_calls WHERE ok AND at > now() - interval '1 hour'`
   return Math.max(0, HOURLY_AI_CAP - r.n)
 }
 

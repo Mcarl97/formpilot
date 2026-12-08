@@ -2,7 +2,7 @@
 
 **An AI inbox for Netlify Forms.** FormPilot reads every form submission, sorts it, writes a reply in the sender's own language, and tracks it until the deal is won or lost.
 
-Live demo: https://formpilot-sv2l.netlify.app
+Live demo: https://formpilot-inbox.netlify.app
 
 Built for **Netlify Unwrapped**, Week 2, theme **Work tools**, with **Netlify AI Gateway** and **Netlify Database**.
 
@@ -16,7 +16,7 @@ Contact forms are where small businesses get their best leads, and where those l
 2. **Triages it with AI.** One call through Netlify AI Gateway returns a category (hot lead, question, support, partnership, spam), an urgency score from 1 to 5, the language, a one-line summary and a short intent label.
 3. **Drafts the reply in the sender's language.** The draft is written in the language of the message. Buttons rewrite it in a warm, formal or short tone, or translate it to English, French, Haitian Creole or Spanish.
 4. **Runs a pipeline.** Each lead moves New, Replied, Won or Lost (drag and drop or one click). Every change is saved with a timestamp in a history log.
-5. **Shows what's happening.** The Insights page reads live from the database: leads this week, leads waiting, average time to reply, wins, spam caught, requests by type and by language, and AI usage.
+5. **Shows what's happening.** The Insights page reads live from the database: leads this week, leads waiting, average time to reply, wins, spam caught, requests by type and by language, and AI usage with an estimate of the Netlify credits it cost.
 
 FormPilot drafts; you send. It never emails anyone by itself. "Open in email app" opens your own mail app with the reply filled in.
 
@@ -32,7 +32,7 @@ FormPilot drafts; you send. It never emails anyone by itself. "Open in email app
 ### Keeping AI costs under control
 
 - Each lead is triaged **once** and the result is stored. Opening a lead never calls the AI again.
-- Every AI call is logged in `ai_calls`. FormPilot stops calling the AI after **60 calls per hour** (configurable with `FORMPILOT_AI_CAP`), so a spam wave can't drain the team's credits. Leads that arrive over the limit are saved and wait for triage.
+- Every AI call is logged in `ai_calls`. FormPilot stops calling the AI after **60 successful calls per hour** (configurable with `FORMPILOT_AI_CAP`), so a spam wave can't drain the team's credits. Leads that arrive over the limit are saved and wait for triage.
 - The prompt treats the submission as untrusted text and tells the model never to follow instructions inside it, and never to invent prices or features.
 
 ## Try it
